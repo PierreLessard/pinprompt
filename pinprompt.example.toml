@@ -1,0 +1,54 @@
+# Copy to ./pinprompt.toml or ~/.config/pinprompt/config.toml
+
+# where boards, images, analyses and briefs are stored
+dataDir = "~/.local/share/pinprompt"
+
+[vision]
+provider = "claude"      # which [providers.*] entry reads the pins
+
+[synth]
+provider = "claude"      # which one writes the brief (text only; can differ)
+
+[analyze]
+batchSize = 5            # images per CLI invocation
+maxImageSize = 1024      # downscale before sending
+
+# Built-in defaults exist for "claude", "codex" and "gemini". Override or add your own.
+# Placeholders in cmd:
+#   {prompt_text}  the full prompt as one argument      {prompt}   path to a file holding it
+#   {schema_text}  JSON schema as one argument          {schema}   path to a file holding it
+#   {images}       expands to one argument per image    {outfile}  a path the CLI may write its answer to
+#   {outdir}       scratch directory for this call
+# images = "argv" puts image paths on the command line via {images};
+# images = "prompt" lists the paths in the prompt and lets the agent read them itself.
+
+[providers.claude]
+kind = "cli"
+cmd = ["claude", "-p", "{prompt_text}", "--output-format", "json", "--json-schema", "{schema_text}", "--allowedTools", "Read"]
+images = "prompt"
+concurrency = 2
+
+[providers.codex]
+kind = "cli"
+cmd = ["codex", "exec", "{prompt_text}", "--skip-git-repo-check", "--output-schema", "{schema}", "-o", "{outfile}", "-i", "{images}"]
+images = "argv"
+concurrency = 2
+
+[providers.gemini]
+kind = "cli"
+cmd = ["gemini", "-p", "{prompt_text}", "--output-format", "json"]
+images = "prompt"
+
+# Any other agent CLI: as long as it can read image files and print JSON, it works.
+# [providers.astra]
+# kind = "cli"
+# cmd = ["astra", "run", "--json", "--prompt-file", "{prompt}", "{images}"]
+# images = "argv"
+# stdin = "none"
+# timeoutMs = 600000
+
+# Direct API instead of a CLI (needs: npm install @anthropic-ai/sdk, and ANTHROPIC_API_KEY or `ant auth login`)
+# [providers.anthropic-api]
+# kind = "api"
+# vendor = "anthropic"
+# model = "claude-opus-5-5"

@@ -1,0 +1,4 @@
+node_modules/
+.pinprompt/
+pinprompt.toml
+*.log
